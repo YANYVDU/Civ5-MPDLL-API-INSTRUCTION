@@ -118,6 +118,7 @@ CREATE TABLE "Policies" (
 	"MinorGoldFriendshipMod"	integer DEFAULT 0,--赠送金币获得城邦影响力的变化百分比
 	"MinorFriendshipMinimum"	integer DEFAULT 0,--对城邦基础影响力的最低值
 	"MinorFriendshipDecayMod"	integer DEFAULT 0,--对城邦影响力下降速度的变化百分比
+	"MinorFriendshipGrowthMod"	integer DEFAULT 0,--对城邦影响力恢复（提升）速度的变化百分比
 	"OtherPlayersMinorFriendshipDecayMod"	integer DEFAULT 0,--其他文明对城邦影响力下降速度的变化百分比
 	"CityStateUnitFrequencyModifier"	integer DEFAULT 0,--城邦赠送军事单位的频率变化百分比
 	"CommonFoeTourismModifier"	integer DEFAULT 0,--与目标文明有共同敌人时魅力输出变化百分比
