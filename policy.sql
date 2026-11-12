@@ -184,6 +184,7 @@ CREATE TABLE "Policies" (
 	"TourismModifierPerGPCreation"	boolean DEFAULT 0,--每诞生一名伟人时获得临时魅力输出加成
 	"DiplomatPropagandaModifier"	integer DEFAULT 0,--外交官在城邦进行宣传的效率修正
 	"GlobalHappinessFromFaithPercent"	integer NOT NULL DEFAULT 0,--来自信仰产出的全局快乐值百分比
+	"LocalHappinessFromFaithPercent"	integer NOT NULL DEFAULT 0,--城市每100点信仰产出提供的本地快乐值（10=每10点信仰+1；不计入由本地快乐转化而来的信仰）
 	"HappinessInWLTKDCities"	integer NOT NULL DEFAULT 0,--"国王爱戴日"期间城市本地快乐值
 	"HappinessPerReligionInCity"	integer DEFAULT 0,--城市中每存在一种宗教提供的额外快乐值
 	"HappinessPerPolicy"	integer DEFAULT 0,--每项已采用政策提供额外快乐值
