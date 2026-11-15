@@ -129,6 +129,8 @@ CREATE TABLE "Policies" (
 	"RiggingElectionModifier"	integer DEFAULT 0,--操纵城邦选举成功率的变化百分比
 	"MilitaryUnitGiftExtraInfluence"	integer DEFAULT 0,--赠送军事单位给城邦时额外获得的影响力
 	"ProtectedMinorPerTurnInfluence"	integer DEFAULT 0,--保护城邦（承诺保护）每回合影响力的变化
+	"AidPointQuestReward"	integer DEFAULT 0,--完成任意城邦任务时在该城邦获得的援建点数
+	"AidPointContestReward"	integer DEFAULT 0,--赢得城邦竞赛时在该城邦获得的援建点数
 	"AfraidMinorPerTurnInfluence"	integer DEFAULT 0,--对畏惧己方的城邦每回合影响力的变化
 	"MinorBullyScoreModifier"	integer DEFAULT 0,--生产威慑性武器后产生的魅力值变化
 	"CityStateTradeChange"	integer DEFAULT 0,--城邦商路金币产出变化
@@ -908,4 +910,24 @@ CREATE TABLE "Policy_YieldPercentPerCityFollowingReligion" (
 	"Percent"	integer DEFAULT 0,--每座信仰领袖宗教的城市提供的产出百分比修正
 	FOREIGN KEY("PolicyType") REFERENCES "Policies"("Type"),
 	FOREIGN KEY("YieldType") REFERENCES "Yields"("Type")
+);
+
+--援建点数行动主表：定义所有固定造价的城邦行动，供 UI/成本接口联动
+CREATE TABLE "AidPointActions" (
+	"Type"	text PRIMARY KEY,--行动 Type，如 AID_POINT_ACTION_DENOUNCE
+	"CostOption"	text,--CustomModOptions 中的造价选项名
+	"DefaultCost"	integer DEFAULT 0,--默认造价（选项缺失时）
+	"Discountable"	boolean DEFAULT 0,--是否允许政策按行动单独打折（0 时忽略子表修正）
+	"TextTag"	text,--按钮文本 Tag
+	"HelpTag"	text,--按钮提示 Tag
+);
+
+--政策对单个援建点数行动的造价修正（负值减少）
+CREATE TABLE "Policy_AidPointCostModifiers" (
+	"PolicyType"	text NOT NULL,--政策Type
+	"ActionType"	text NOT NULL,--援建点数行动 Type
+	"Modifier"	integer DEFAULT 0,--造价变化百分比（-20 = 降低20%）
+	PRIMARY KEY("PolicyType","ActionType"),
+	FOREIGN KEY("PolicyType") REFERENCES "Policies"("Type"),
+	FOREIGN KEY("ActionType") REFERENCES "AidPointActions"("Type")
 );
