@@ -918,9 +918,11 @@ CREATE TABLE "AidPointActions" (
 	"CostOption"	text,--CustomModOptions 中的造价选项名
 	"DefaultCost"	integer DEFAULT 0,--默认造价（选项缺失时）
 	"Discountable"	boolean DEFAULT 0,--是否允许政策按行动单独打折（0 时忽略子表修正）
+	"InSpendList"	boolean DEFAULT 1,--是否显示在城邦援建点消费列表（0 = 不在列表显示）
 	"TextTag"	text,--按钮文本 Tag
 	"HelpTag"	text,--按钮提示 Tag
 );
+-- 动态造价行动（如 AID_POINT_ACTION_BULLY_GOLD）没有 C++ 枚举：Type 有效，但接口返回 ID=-1、Cost=0，UI 需按 Type 特判。
 
 --政策对单个援建点数行动的造价修正（负值减少）
 CREATE TABLE "Policy_AidPointCostModifiers" (
