@@ -915,8 +915,7 @@ CREATE TABLE "Policy_YieldPercentPerCityFollowingReligion" (
 --援建点数行动主表：定义所有固定造价的城邦行动，供 UI/成本接口联动
 CREATE TABLE "AidPointActions" (
 	"Type"	text PRIMARY KEY,--行动 Type，如 AID_POINT_ACTION_DENOUNCE
-	"CostOption"	text,--CustomModOptions 中的造价选项名
-	"DefaultCost"	integer DEFAULT 0,--默认造价（选项缺失时）
+	"DefaultCost"	integer DEFAULT 0,--该行动的造价，表中唯一来源（无行 = 该行动不可用）
 	"Discountable"	boolean DEFAULT 0,--是否允许政策按行动单独打折（0 时忽略子表修正）
 	"InSpendList"	boolean DEFAULT 1,--是否显示在城邦援建点消费列表（0 = 不在列表显示）
 	"TextTag"	text,--按钮文本 Tag
