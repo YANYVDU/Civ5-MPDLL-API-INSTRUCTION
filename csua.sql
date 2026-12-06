@@ -197,23 +197,22 @@ CREATE TABLE "CityStateUAs" (
 --       惰性兜底：首次访问为 -1 时即时重算；GetPapalRecognitionVotes 直接读该缓存，避免对每个会员重复全图遍历
 
 -- ============================ 伊费 CSUA 实现示例（V11）============================
--- 三张新接口表：
---   (1) CityStateUAEffect_FaithGPClassCostModifier  REFF：按 UnitClassType 限定"信仰购伟人最终价折扣"
+-- 当前实现（V11 调整后；原"每件杰作/文物全国+2%信仰"已移除）：
+--   (1) 信仰购伟人折扣：CityStateUAEffect_FaithGPClassCostModifier（按 UnitClassType 限定最终价折扣）
 --       EffectType, UnitClassType, CostRiseModifier（最终价格百分比修正，负值=折扣，上限 -90%）
---   (2) CityStateUAEffect_GreatWorkYieldModifiers   按 GreatWorkClassType 分辨，"每件该类杰作/文物全国X%产出"
---       EffectType, GreatWorkClassType, YieldType, YieldMod（基点，100=+1%/件）
---   (3) CityStateUAEffect_GoldenAgeYieldModifiers   黄金时代进行中，"全国X%产出"
+--   (2) 大先知圣地折扣：主表列 HolySiteMinSpreadsLeft（剩余传教次数下限，整数）
+--       2 = 大先知剩余传教次数≥2（即面板显示"剩余>1"、用掉至多 2 次）时仍可建造宗教圣地；
+--       0 = 原版（剩余次数必须等于总次数，也就是一次都没传教过才能建）
+--       只在 CvUnit::canBuild 的 BUILD_HOLY_SITE 分支放行，其它建造（以及传教/开黄金时代/提升宗教的互斥）不受影响
+--   (3) 黄金时代信仰：CityStateUAEffect_GoldenAgeYieldModifiers
 --       EffectType, YieldType, YieldMod（基点，100=+1%，2500=+25%）
 -- CSUA.xml 效果定义：
---   <Row><Type>EFFECT_CSUA_IFE_ALLY</Type><Help>...</Help></Row>
+--   <Row><Type>EFFECT_CSUA_IFE_ALLY</Type><HolySiteMinSpreadsLeft>2</HolySiteMinSpreadsLeft><Help>...</Help></Row>
 --   <Row><Type>EFFECT_CSUA_IFE_FRIEND</Type><Help>...</Help></Row>
 --   <CityStateUAEffect_FaithGPClassCostModifier>   <!-- 盟友 -30 / 朋友 -10，仅 ARTIST/WRITER/MUSICIAN -->
 --        <Row><EffectType>EFFECT_CSUA_IFE_ALLY</EffectType><UnitClassType>UNITCLASS_ARTIST</UnitClassType><CostRiseModifier>-30</CostRiseModifier></Row>
 --        <Row><EffectType>EFFECT_CSUA_IFE_FRIEND</EffectType><UnitClassType>UNITCLASS_MUSICIAN</UnitClassType><CostRiseModifier>-10</CostRiseModifier></Row>
 --   </CityStateUAEffect_FaithGPClassCostModifier>
---   <CityStateUAEffect_GreatWorkYieldModifiers>     <!-- 盟友：杰作+文物各 +200基点(=+2%/件) 全国信仰 -->
---        <Row><EffectType>EFFECT_CSUA_IFE_ALLY</EffectType><GreatWorkClassType>GREAT_WORK_ART</GreatWorkClassType><YieldType>YIELD_FAITH</YieldType><YieldMod>200</YieldMod></Row>
---   </CityStateUAEffect_GreatWorkYieldModifiers>
 --   <CityStateUAEffect_GoldenAgeYieldModifiers>     <!-- 盟友：黄金时代内全国 +25% 信仰（直接填百分比，非基点） -->
 --        <Row><EffectType>EFFECT_CSUA_IFE_ALLY</EffectType><YieldType>YIELD_FAITH</YieldType><YieldMod>25</YieldMod></Row>
 --   </CityStateUAEffect_GoldenAgeYieldModifiers>
@@ -228,14 +227,13 @@ CREATE TABLE "CityStateUAs" (
 --       两者都直接作用于最终价：iCost = iCost * (100 + iIfeClassMod) / 100（-30 => 七折）。
 --       因为是最终价修正且最后执行，时代涨幅/政策/佛罗伦萨修正越多，伊费这七折抵扣的绝对值越大；
 --       且绑定任意 UnitClass（伟人或普通单位）都能生效，便于后续调整 UA 时复用此表
---   * GreatWorkYieldModifiers 在 CvPlayer::GetCSUAYieldPercentModifier 中：遍历 entry、匹配 eYield 后，
---       用 CvPlayerCityStateUA::GetCachedGreatWorkCount((GreatWorkClass)) 读到的"每回合缓存杰作数" x 基点累加，
---       最终 /100 归一为产出百分比。缓存由 CvPlayerCityStateUA::CacheGreatWorkCounts() 每 doTurn（RefreshCSAllUAEffects
---       内、entries 重建后）对玩家所有城市按该类 GetNumGreatWorks 计件一次填平 m_aiCachedGreatWorkCount；
---       热路径不再逐城市实时累加，只读缓存 int。
+--   * HolySiteMinSpreadsLeft 在 CvUnit::canBuild 中：原版"大先知一旦传教过就不能再做任何建造"的门禁内，
+--       若该值>0 且当前 Build 的改良是 IMPROVEMENT_HOLY_SITE，则剩余传教次数≥该值即放行（2 => 剩余>1）；
+--       该值经 CvPlayer::GetCSUAHolySiteMinSpreadsLeft() 读取，其它 Build 与传教/黄金时代/提升宗教的互斥不变。
+--   * （原杰作/文物加成的 CityStateUAEffect_GreatWorkYieldModifiers 已从伊费移除，该表继续留给其它城邦使用）
 --   * GoldenAgeYieldModifiers 在 CvPlayer::GetCSUAYieldPercentModifier 中：if (getGoldenAgeTurns() > 0) 叠加该产出%。
 --       填值按普通百分比（25 = +25%），累加进 iMod 前 ×100 转为基点（因该方法末尾 /100 归一）。
---   * 三者均经 RefreshCSAllUAEffects 每回合从零重算，无需序列化、无需 bump MOD_DLL_VERSION_NUMBER（旧档自动兼容）
+--   * 以上效果均经 RefreshCSAllUAEffects 每回合从零重算，无需序列化、无需 bump MOD_DLL_VERSION_NUMBER（旧档自动兼容）
 
 -- ============================ 埃里温 CSUA 实现示例（V11）============================
 -- 埃里温（文化型，MINOR_CIV_YEREVAN）设计：
@@ -322,3 +320,16 @@ CREATE TABLE "CityStateUA_VictoryFlavors" (
 --   * 接入点二：CvDiplomacyAI::DoMinorCivGoldGift，分值直接加到送礼 iValue；
 --     同时当该分值本身 >= 赠礼阈值时，即使已是朋友也会继续投资以争取升为盟友。
 --   * 表为空或城邦无 UAType 时返回 0，完全不影响原版 AI 行为。
+
+-- ============================ 摩纳哥 CSUA 实现（V11）============================
+-- 摩纳哥（文化型，MINOR_CIV_MONACO）盟友第二条：每回合首次金钱馈赠视为下注
+-- （CityStateUAEffect_GoldDonationGamble 权重→倍率表，结算在 CvMinorCivAI::DoGoldGift），
+-- 并额外获得“援建点数”：
+--   主表新列 GoldDonationAidPointDivisor（整数，0 = 关闭；500 = 每 500 金下注折算 1 点）
+--   CSUA.xml：<Row><Type>EFFECT_CSUA_MONACO_ALLY</Type><GoldDonationAidPointDivisor>500</GoldDonationAidPointDivisor>...</Row>
+-- 底层逻辑：
+--   * 结算点在 CvMinorCivAI::DoGoldGift 的下注块（m_abGoldGambleUsedThisTurn 保护，每回合仅首笔）；
+--     倍率掷骰后不论输赢都执行：ChangeEconomicAidPoints(ePlayer, iGold / 除数)，
+--     即把馈赠金额按除数折算成“与该城邦”的援建点数（m_aiEconomicAidPoints，下限 0）。
+--   * 该值只放在盟友效果上；朋友档位没有下注机制，故不受影响。
+--   * 值来自 CvCityStateUAEffectEntry::GetGoldDonationAidPointDivisor()（DB 派生，每回合重建，无需序列化）。
