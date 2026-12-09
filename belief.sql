@@ -174,6 +174,15 @@ CREATE TABLE "Belief_CoastalCityYieldChanges" (
 	FOREIGN KEY("YieldType") REFERENCES "Yields"("Type")
 );
 
+--沿河城市获得的产出（城心所在格带河流；需MOD_API_UNIFIED_YIELDS）
+CREATE TABLE "Belief_RiverCityYieldChange" (
+	"BeliefType"	text,
+	"YieldType"	text,--产出类型
+	"Yield"	integer NOT NULL,--每回合产出
+	FOREIGN KEY("BeliefType") REFERENCES "Beliefs"("Type"),
+	FOREIGN KEY("YieldType") REFERENCES "Yields"("Type")
+);
+
 --砍伐森林/清理地貌时获得一次性产出
 CREATE TABLE "Belief_CuttingInstantYield" (
 	"BeliefType"	text,
