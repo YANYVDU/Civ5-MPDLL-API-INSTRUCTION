@@ -47,6 +47,7 @@ CREATE TABLE "Policies" (
 	"ExtraHappinessPerCity"	integer DEFAULT 0,--每座城市额外快乐值
 	"UnhappinessMod"	integer DEFAULT 0,--全国不满值变化百分比
 	"CityCountUnhappinessMod"	integer DEFAULT 0,--城市数量导致的不满值变化百分比
+	"LocalHappinessCapModifier"	integer DEFAULT 0,--全局本地快乐上限变化百分比（正负值，100=+100%，-50=-50%；对所有城市生效）
 	"CorruptionUnhappinessModifier"	integer DEFAULT 0,--全国腐败不满降低百分比（-50=腐败不满减半，最低降为0）
 	"OccupiedPopulationUnhappinessMod"	integer DEFAULT 0,--占领城市人口不满值变化百分比
 	"CapitalUnhappinessMod"	integer DEFAULT 0,--首都人口不满值变化百分比

@@ -15,6 +15,7 @@ CREATE TABLE "Traits" (
 	"MaxTeamBuildingProductionModifier"	integer DEFAULT 0,--团队建筑建造速度修正上限（SP新增功能）
 	"MaxPlayerBuildingProductionModifier"	integer DEFAULT 0,--玩家建筑建造速度修正上限（SP新增功能）
 	"CityUnhappinessModifier"	integer DEFAULT 0,--城市数量导致的不满值修正百分比（印度100表示增加100%）
+	"LocalHappinessCapModifier"	integer DEFAULT 0,--全局本地快乐上限变化百分比（正负值，100=+100%，-50=-50%；对所有城市生效）
 	"PopulationUnhappinessModifier"	integer DEFAULT 0,--人口数量导致的不满值修正百分比（印度-50表示减半）
 	"CityStateBonusModifier"	integer DEFAULT 0,--友好/同盟城邦提供奖励产出修正百分比（暹罗50）
 	"CityStateFriendshipModifier"	integer DEFAULT 0,--城邦影响力恢复速度修正百分比（希腊100）
