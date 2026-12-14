@@ -69,6 +69,9 @@ CREATE TABLE "Buildings" (
 	"CityCountUnhappinessMod"	integer DEFAULT 0,--城市数量导致的不满值修正百分比（负值减少不满，正值增加）
 	"LocalHappinessCapModifier"	integer DEFAULT 0,--全局本地快乐上限变化百分比（每座该建筑累计，对所有城市生效）
 	"CorruptionUnhappinessModifier"	integer DEFAULT 0,--全国腐败不满降低百分比（-50=腐败不满减半，最低降为0）
+	"ReligiousUnrestModifier"	integer DEFAULT 0,--本城宗教动荡不满修正百分比（负值减少，-50=减半，最低-100）
+	"ClassDivideUnrestModifier"	integer DEFAULT 0,--本城阶级分化不满修正百分比（负值减少，-40=减少40%，最低-100）
+	"EthnicConflictUnrestModifier"	integer DEFAULT 0,--本城族裔冲突不满修正百分比（负值减少，-50=减半，最低-100）
 	"NoOccupiedUnhappiness"	boolean DEFAULT 0,--消除被占领城市的额外不满
 	"WorkerSpeedModifier"	integer DEFAULT 0,--工人工作效率变化
 	"MilitaryProductionModifier"	integer DEFAULT 0,--军事生产提速比例
