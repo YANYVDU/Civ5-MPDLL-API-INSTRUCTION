@@ -136,6 +136,8 @@ CREATE TABLE "CityStateUAs" (
 -- CityStateUAEffect_GreatPersonOneShotModifier   指定伟人一次性产出修正百分比
 -- CityStateUAEffect_InternalTRToUCSPerEraYield   通往该城邦的国际商路每时代固定产出
 -- CityStateUAEffect_YieldToYieldViaTRToUCS       有商路通往该城邦的城市：某产出百分比转为额外另一产出（不消耗原产出）
+--   转化输入口径（含 CityStateUAEffect_YieldToYield）：城市基础产出 × 城邦UA以外的百分比加成；
+--   建筑或其他途径（含其它城邦UA）的转化产出不计入。魅力输入用城市基础旅游（含杰作）。
 -- CityStateUAEffect_PurchasedBuildingXP          购买指定建筑后领域单位获得经验
 -- CityStateUAEffect_UnitBornYield                诞生指定单位时获得 影响力x百分比 的产出
 -- CityStateUAEffect_SpyGarrisonYieldModifiers    己方间谍驻守城市提供产出百分比
