@@ -1244,6 +1244,5 @@ CREATE TABLE "Building_AutoUpgrade" (
 	"UpgradeGroup"	text NOT NULL,--逻辑分组名，仅用于归组与通知
 	"OldBuildingClass"	text NOT NULL REFERENCES BuildingClasses(Type),--旧建筑类
 	"NewBuildingClass"	text NOT NULL REFERENCES BuildingClasses(Type),--升级后的建筑类，按玩家所在文明的实际建筑添加
-	"SPriority"	integer NOT NULL DEFAULT 0,--越小越优先
-	PRIMARY KEY (TechType, UpgradeGroup, OldBuildingClass)
+	"SPriority"	integer NOT NULL DEFAULT 0--越小越优先
 );

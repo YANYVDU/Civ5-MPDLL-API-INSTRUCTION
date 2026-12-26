@@ -929,7 +929,6 @@ CREATE TABLE "Policy_AidPointCostModifiers" (
 	"PolicyType"	text NOT NULL,--政策Type
 	"ActionType"	text NOT NULL,--援建点数行动 Type
 	"Modifier"	integer DEFAULT 0,--造价变化百分比（-20 = 降低20%）
-	PRIMARY KEY("PolicyType","ActionType"),
 	FOREIGN KEY("PolicyType") REFERENCES "Policies"("Type"),
 	FOREIGN KEY("ActionType") REFERENCES "AidPointActions"("Type")
 );
